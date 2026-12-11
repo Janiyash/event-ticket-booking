@@ -70,7 +70,7 @@ export default function Events({ admin, run, version }: { admin: boolean; run: R
     <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-4xl font-extrabold">Upcoming events</h1>
       {admin && <button className="btn" onClick={() => setForm({})}>Add event</button>}</div>
     {form && <EventForm key={form.id ?? "new"} event={form} run={run} close={() => setForm(null)} />}
-    <form onSubmit={search} onReset={() => setQuery("")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <form onSubmit={search} onReset={() => setQuery("")} className="grid grid-cols-2 items-end gap-3 lg:grid-cols-4">
       <input name="name" placeholder="Event name" aria-label="Event name" className="field" />
       <input name="venue" placeholder="Venue" aria-label="Venue" className="field" />
       <Category any />

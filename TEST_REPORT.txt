@@ -61,3 +61,31 @@ ok 6 - cancel: owner only, once, before start, restores seats
 # all files    | 100.00 |    93.18 |   98.39 | 
 # -------------------------------------------------------------
 # end of coverage report
+
+== Frontend ==
+
+> test
+> node --import tsx --test test/*.test.ts
+
+TAP version 13
+# Subtest: booking is blocked when sold out or started
+ok 1 - booking is blocked when sold out or started
+  ---
+  duration_ms: 0.5184
+  type: 'test'
+  ...
+# Subtest: only confirmed bookings of future events can be cancelled
+ok 2 - only confirmed bookings of future events can be cancelled
+  ---
+  duration_ms: 0.109664
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142.536515
