@@ -1,0 +1,63 @@
+TAP version 13
+# Subtest: auth: rejects duplicates, bad input, bad password, missing token
+ok 1 - auth: rejects duplicates, bad input, bad password, missing token
+  ---
+  duration_ms: 616.173451
+  type: 'test'
+  ...
+# Subtest: events: admin only, unique code on add and update
+ok 2 - events: admin only, unique code on add and update
+  ---
+  duration_ms: 477.394047
+  type: 'test'
+  ...
+# Subtest: events: lists upcoming only and searches by every filter
+ok 3 - events: lists upcoming only and searches by every filter
+  ---
+  duration_ms: 484.808324
+  type: 'test'
+  ...
+# Subtest: booking: validates tickets without changing seats, stores total
+ok 4 - booking: validates tickets without changing seats, stores total
+  ---
+  duration_ms: 468.066498
+  type: 'test'
+  ...
+# Subtest: booking: past events are rejected; add-seats is admin only
+ok 5 - booking: past events are rejected; add-seats is admin only
+  ---
+  duration_ms: 458.635122
+  type: 'test'
+  ...
+# Subtest: cancel: owner only, once, before start, restores seats
+ok 6 - cancel: owner only, once, before start, restores seats
+  ---
+  duration_ms: 483.607156
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3577.382732
+# start of coverage report
+# -------------------------------------------------------------
+# file         | line % | branch % | funcs % | uncovered lines
+# -------------------------------------------------------------
+# src          |        |          |         | 
+#  app.ts      | 100.00 |    57.14 |   75.00 | 
+#  auth.ts     | 100.00 |    86.67 |  100.00 | 
+#  bookings.ts | 100.00 |   100.00 |  100.00 | 
+#  db.ts       | 100.00 |   100.00 |  100.00 | 
+#  events.ts   | 100.00 |    95.65 |  100.00 | 
+#  http.ts     | 100.00 |   100.00 |  100.00 | 
+# test         |        |          |         | 
+#  api.test.ts | 100.00 |   100.00 |  100.00 | 
+# -------------------------------------------------------------
+# all files    | 100.00 |    93.18 |   98.39 | 
+# -------------------------------------------------------------
+# end of coverage report
