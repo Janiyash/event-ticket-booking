@@ -9,9 +9,9 @@ const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
 const event = { code: "E1", name: "Rock Night", venue: "Arena", category: "concert", startsAt: "2030-05-01T18:00:00Z", price: 499.5, seats: 10 };
 
 async function signup(email: string, isAdmin = false) {
-  await request(app).post("/api/auth/register").send({ email, password: "secret123" }).expect(201);
+  await request(app).post("/api/auth/register").send({ email, password: "secret1234" }).expect(201);
   if (isAdmin) db.prepare("UPDATE users SET role='admin' WHERE email=?").run(email);
-  return (await request(app).post("/api/auth/login").send({ email, password: "secret123" })).body.token as string;
+  return (await request(app).post("/api/auth/login").send({ email, password: "secret1234" })).body.token as string;
 }
 const add = (over = {}) => request(app).post("/api/events").set(auth(admin)).send({ ...event, ...over });
 const book = (id: number, tickets: unknown, t = user) => request(app).post(`/api/events/${id}/book`).set(auth(t)).send({ tickets });
@@ -28,7 +28,7 @@ beforeEach(async () => {
 });
 
 test("auth: rejects duplicates, bad input, bad password, missing token", async () => {
-  await request(app).post("/api/auth/register").send({ email: "u@x.com", password: "secret123" }).expect(409);
+  await request(app).post("/api/auth/register").send({ email: "u@x.com", password: "secret1234" }).expect(409);
   await request(app).post("/api/auth/register").send({ email: "bad", password: "1" }).expect(400);
   await request(app).post("/api/auth/login").send({ email: "u@x.com", password: "nope" }).expect(401);
   await request(app).get("/api/events").expect(401);
