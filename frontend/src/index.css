@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@theme { --font-sans: "Bricolage Grotesque", sans-serif; --color-ink: #14213d; --color-paper: #edf0f7; --color-marigold: #ffb703; --color-berry: #b5174e; }
+body { @apply bg-paper text-ink font-sans; }
+@layer components {
+  .field { @apply w-full rounded-md border border-ink/30 bg-white px-3 py-2; }
+  .btn { @apply cursor-pointer rounded-md bg-berry px-4 py-2 font-semibold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-700; }
+  .link { @apply cursor-pointer font-medium underline underline-offset-4; }
+  /* Perforated edge between the date stub and the ticket body */
+  .stub { @apply bg-marigold border-r-2 border-dashed border-paper; }
+}
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
