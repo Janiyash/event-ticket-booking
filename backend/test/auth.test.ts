@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest'
 import request from 'supertest'
-process.env.DATABASE_URL = 'postgresql://postgres:postgres@localhost:5432/ebs_test'
 process.env.JWT_SECRET = 'test-secret-test-secret-test-secret'
 const { app } = await import('../src/app')
 const { pool } = await import('../src/db')
