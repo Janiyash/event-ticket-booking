@@ -1,21 +1,23 @@
-import express, { type ErrorRequestHandler } from "express";
-import type { Db } from "./db.ts";
-import { authRoutes, requireAuth } from "./auth.ts";
-import { eventRoutes } from "./events.ts";
-import { bookingRoutes } from "./bookings.ts";
-
-export function createApp(db: Db, secret: string, now: () => Date = () => new Date()) {
-  const app = express();
-  app.use(express.json());
-  app.use("/api/auth", authRoutes(db, secret));
-  app.use("/api", requireAuth(secret));
-  app.use("/api/events", eventRoutes(db, now));
-  app.use("/api", bookingRoutes(db, now));
-  const onError: ErrorRequestHandler = (err, _req, res, _next) => {
-    const status = err.status ?? 500;
-    if (status === 500) console.error(err);
-    res.status(status).json({ error: status === 500 ? "Something went wrong" : err.message });
-  };
-  app.use(onError);
-  return app;
-}
+import express, { type NextFunction, type Request, type Response } from 'express'
+import cors from 'cors'
+import helmet from 'helmet'
+import { authRouter } from './auth'
+import { HttpError } from './http'
+import { eventsRouter } from './routes/events'
+import { bookingsRouter } from './routes/bookings'
+export const app = express()
+app.use(helmet())
+app.use(cors({ origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173' }))
+app.use(express.json({ limit: '100kb' }))
+app.use('/api/auth', authRouter)
+app.use('/api/events', eventsRouter)
+app.use('/api/bookings', bookingsRouter)
+app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found')))
+app.use((e: any, _req: Request, res: Response, _next: NextFunction) => {
+  if (e instanceof HttpError)
+    return res.status(e.status).json({ error: { message: e.message, fields: e.fields } })
+  if (e?.type === 'entity.parse.failed')
+    return res.status(400).json({ error: { message: 'Request body is not valid JSON' } })
+  console.error(e)
+  res.status(500).json({ error: { message: 'Something went wrong on our side. Try again.' } })
+})
