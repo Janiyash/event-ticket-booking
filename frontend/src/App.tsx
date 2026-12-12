@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './context/auth'
 import { Layout } from './components/Layout'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
+import { Legal } from './pages/Legal'
 import Events from './pages/Events'
 import EventDetail from './pages/EventDetail'
 import { AuthLayout } from './pages/Auth'
@@ -42,6 +43,8 @@ export default function App() {
                   <Route path="admin/events/new" element={<EventFormPage />} />
                   <Route path="admin/events/:id/edit" element={<EventFormPage />} />
                 </Route>
+                <Route path="privacy" element={<Legal kind="privacy" />} />
+                <Route path="terms" element={<Legal kind="terms" />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

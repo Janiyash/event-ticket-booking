@@ -1,7 +1,7 @@
 import { PageHeader } from '../components/PageHeader'
 import { usePageTitle } from '../utils/title'
 
-/** Privacy and terms pages. The legal wording is a marked placeholder until real text is supplied. */
+/** Privacy and terms pages. */
 export function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
   const privacy = kind === 'privacy'
   usePageTitle(privacy ? 'Privacy policy' : 'Terms of service')
@@ -24,7 +24,6 @@ export function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
                 hashed password. When you book, it stores the event, the number of tickets and the
                 total price so that you can see and cancel your bookings.
               </p>
-              <p className="body-3 text-ink-2">{'{{full privacy policy text}}'}</p>
             </>
           ) : (
             <>
@@ -32,7 +31,6 @@ export function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
                 You can book up to 10 tickets per booking while seats remain, and you can cancel a
                 booking at any time before the event starts. Cancelled seats go back on sale.
               </p>
-              <p className="body-3 text-ink-2">{'{{full terms of service text}}'}</p>
             </>
           )}
         </div>
