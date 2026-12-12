@@ -5,6 +5,7 @@ type Ctx = {
   login: (e: string, p: string) => Promise<void>
   register: (n: string, e: string, p: string) => Promise<void>
   logout: () => void
+  updateUser: (u: User) => void
 }
 const C = createContext<Ctx>(null!)
 const saved = (): User | null => {
@@ -27,6 +28,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         login: async (e, p) => done(await api.login({ email: e, password: p })),
         register: async (n, e, p) => done(await api.register({ name: n, email: e, password: p })),
+        updateUser: (u) => {
+          localStorage.setItem('sh_user', JSON.stringify(u))
+          setUser(u)
+        },
         logout: () => {
           token.clear()
           localStorage.removeItem('sh_user')

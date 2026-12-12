@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion'
 import { AuthProvider, useAuth } from './context/auth'
 import { Layout } from './components/Layout'
 import Home from './pages/Home'
+import Account from './pages/Account'
 import NotFound from './pages/NotFound'
 import { Legal } from './pages/Legal'
 import Events from './pages/Events'
@@ -35,6 +36,7 @@ export default function App() {
                 <Route path="login" element={<AuthLayout />} />
                 <Route path="register" element={<AuthLayout />} />
                 <Route element={<Private />}>
+                  <Route path="account" element={<Account />} />
                   <Route path="bookings" element={<Bookings />} />
                   <Route path="bookings/:id/confirmed" element={<Confirmation />} />
                 </Route>

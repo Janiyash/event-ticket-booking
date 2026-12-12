@@ -82,6 +82,10 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(b),
     }),
+  updateProfile: (b: { name: string; email: string; currentPassword?: string }) =>
+    req<{ data: User }>('/auth/me', { method: 'PATCH', body: JSON.stringify(b) }),
+  changePassword: (b: { currentPassword: string; newPassword: string }) =>
+    req<unknown>('/auth/me/password', { method: 'PUT', body: JSON.stringify(b) }),
   events: (p: Record<string, unknown>) => req<Page<Event>>('/events/search' + qs(p)),
   event: (id: string) => req<{ data: Event }>('/events/' + id),
   book: (id: string, tickets: number) =>

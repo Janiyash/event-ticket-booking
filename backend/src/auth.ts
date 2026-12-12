@@ -77,6 +77,65 @@ authRouter.get('/me', requireAuth, async (req: AuthedRequest, res, next) => {
   }
 })
 
+const profileSchema = z.object({
+  name: registerSchema.shape.name,
+  email,
+  currentPassword: z.string().optional(),
+})
+const passwordSchema = z.object({
+  currentPassword: z.string().min(1, 'Enter your current password'),
+  newPassword: registerSchema.shape.password,
+})
+const findUser = async (id: string) => {
+  const { rows } = await pool.query('SELECT * FROM users WHERE id=$1', [id])
+  if (!rows[0]) throw new HttpError(401, 'Account no longer exists')
+  return rows[0]
+}
+/** 400 rather than 401: the session is fine, only the typed password is wrong. */
+const confirmPassword = async (given: string | undefined, hash: string) => {
+  if (!given || !(await bcrypt.compare(given, hash)))
+    throw new HttpError(400, 'Your current password is not correct', {
+      currentPassword: 'Incorrect password',
+    })
+}
+authRouter.patch(
+  '/me',
+  requireAuth,
+  wrap(async (req: AuthedRequest, res) => {
+    const v = parse(profileSchema, req.body),
+      u = await findUser(req.auth!.id)
+    // the email is the login name, so changing it needs proof of the password
+    if (v.email !== u.email.toLowerCase()) await confirmPassword(v.currentPassword, u.password_hash)
+    try {
+      const { rows } = await pool.query(
+        'UPDATE users SET name=$2,email=$3,updated_at=now() WHERE id=$1 RETURNING *',
+        [u.id, v.name, v.email],
+      )
+      res.json({ data: row2user(rows[0]) })
+    } catch (e: any) {
+      if (e.code === '23505')
+        throw new HttpError(409, 'An account with this email already exists', {
+          email: 'Already registered',
+        })
+      throw e
+    }
+  }),
+)
+authRouter.put(
+  '/me/password',
+  requireAuth,
+  wrap(async (req: AuthedRequest, res) => {
+    const v = parse(passwordSchema, req.body),
+      u = await findUser(req.auth!.id)
+    await confirmPassword(v.currentPassword, u.password_hash)
+    await pool.query('UPDATE users SET password_hash=$2,updated_at=now() WHERE id=$1', [
+      u.id,
+      await bcrypt.hash(v.newPassword, COST),
+    ])
+    res.status(204).end()
+  }),
+)
+
 export const optionalAuth = (req: AuthedRequest, _res: Response, next: NextFunction) => {
   const h = req.headers.authorization
   if (!h?.startsWith('Bearer ')) return next()

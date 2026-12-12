@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, Ticket, X } from 'lucide-react'
 import { useAuth } from '../context/auth'
+import { ProfileMenu } from './ProfileMenu'
 const nl = ({ isActive }: { isActive: boolean }) =>
   `px-2 py-2 text-sm sm:px-3 sm:text-base rounded-[var(--radius-ctl)] font-semibold ${isActive ? 'text-cobalt' : 'text-ink hover:text-cobalt'}`
 export function Layout() {
@@ -56,9 +57,7 @@ export function Layout() {
               </NavLink>
             ))}
             {user ? (
-              <button className="btn btn-ghost" onClick={logout}>
-                Log out
-              </button>
+              <ProfileMenu />
             ) : (
               <>
                 <NavLink to="/login" className={nl}>
@@ -70,16 +69,18 @@ export function Layout() {
               </>
             )}
           </div>
-          <button
-            ref={toggle}
-            type="button"
-            className="btn btn-ghost px-3 md:hidden"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-            onClick={() => setOpenAt(open ? null : loc.key)}
-          >
-            {open ? <X aria-hidden /> : <Menu aria-hidden />}
-          </button>
+          <div className="md:hidden">
+            <button
+              ref={toggle}
+              type="button"
+              className="btn btn-ghost px-3"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-expanded={open}
+              onClick={() => setOpenAt(open ? null : loc.key)}
+            >
+              {open ? <X aria-hidden /> : <Menu aria-hidden />}
+            </button>
+          </div>
         </nav>
       </header>
       {open && (
@@ -94,6 +95,11 @@ export function Layout() {
                 {l.label}
               </NavLink>
             ))}
+            {user && (
+              <NavLink to="/account" className={nl}>
+                Account settings
+              </NavLink>
+            )}
             {user ? (
               <button
                 className="btn btn-ghost mt-4"
