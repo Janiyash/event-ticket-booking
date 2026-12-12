@@ -64,7 +64,7 @@ const bookSchema = z.object({
     .number({ message: 'Choose how many tickets' })
     .int('Tickets must be a whole number')
     .min(1, 'Book at least 1 ticket')
-    .max(10, 'You can book up to 10 tickets at once'),,
+    .max(10, 'You can book up to 10 tickets at once'),
 })
 eventsRouter.post(
   '/:id/book',
