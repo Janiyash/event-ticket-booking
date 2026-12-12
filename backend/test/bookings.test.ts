@@ -166,3 +166,13 @@ describe('adding seats', () => {
     expect((await add('00000000-0000-4000-8000-000000000000', a.h, 2)).status).toBe(404)
   })
 })
+
+describe('ticket limit', () => {
+  it('allows at most 10 tickets in one booking', async () => {
+    const u = await mkUser(),
+      id = await mkEvent({ seats: 50 })
+    expect((await book(id, u.h, 11)).status).toBe(400)
+    expect(await seatsLeft(id)).toBe(50)
+    expect((await book(id, u.h, 10)).status).toBe(201)
+  })
+})
