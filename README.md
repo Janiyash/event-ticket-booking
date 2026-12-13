@@ -6,6 +6,7 @@ their bookings before an event starts. Administrators manage events and seat inv
 
 ## Features
 
+- Profile menu and account settings: change your name, email (password required) or password.
 - Register and log in (JWT). Passwords are hashed with bcrypt. Nobody can self-register as admin.
 - Browse upcoming events, search by text/venue/category, filter by date range and price range, sort, paginate.
 - Book 1+ tickets. The Book button is disabled for sold-out or already-started events.
@@ -96,6 +97,13 @@ npm run dev                              # http://localhost:5173 (proxies /api t
 - Keep the project outside `Downloads`/OneDrive (e.g. `C:\dev\event-booking-system`) and close editors that have
   the folder open before deleting `node_modules`, otherwise Windows may report `EPERM`.
 
+If your `postgres` password is different, point the tests at your own test database before running
+them (PowerShell). The tests wipe this database, so never use your main one.
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql://postgres:YOUR_PASSWORD@localhost:5432/ebs_test"
+```
+
 ### Create the initial administrator
 
 Admins are never created through the public API. Put the credentials in `backend/.env` and run the
@@ -128,6 +136,8 @@ All responses are `{ "data": ... }` (lists add `meta: { page, pageSize, total }`
 | `POST /api/auth/register` | public | `{name,email,password}` → `{token,user}` |
 | `POST /api/auth/login` | public | `{email,password}` → `{token,user}` |
 | `GET /api/auth/me` | user | current user |
+| `PATCH /api/auth/me` | user | `{name,email,currentPassword?}`; password needed to change email; duplicate → 409 |
+| `PUT /api/auth/me/password` | user | `{currentPassword,newPassword}` → 204 |
 | `GET /api/events` | public* | upcoming events, paginated |
 | `GET /api/events/search` | public* | `q, venue, category, from, to, minPrice, maxPrice, sort, page, pageSize` |
 | `GET /api/events/:id` | public* | one event, by UUID or by event code (case-insensitive) |
@@ -155,8 +165,8 @@ npm run test -- --coverage        # inside either folder, for coverage
 
 | Suite | Tests | Result | Coverage (statements / branches / functions / lines) |
 |---|---|---|---|
-| Backend (Vitest + Supertest, real PostgreSQL) | 56 | all passed | 94.8% / 85.6% / 96.7% / 96.1% |
-| Frontend (Vitest + React Testing Library) | 34 | all passed | 70.0% / 76.3% / 62.6% / 69.9% (see limitations) |
+| Backend (Vitest + Supertest, real PostgreSQL) | 65 | all passed | 94.7% / 85.1% / 96.9% / 96.1% |
+| Frontend (Vitest + React Testing Library) | 48 | all passed | 82.2% / 82.5% / 76.5% / 83.0% |
 
 Backend tests cover registration/login rules, password hashing, token handling, admin-only routes,
 duplicate codes, search by every filter, quantity validation, past events, price calculation,
@@ -166,7 +176,47 @@ ownership, double cancellation, adding seats, and looking up one event by id or 
 
 ## Screenshots
 
-See `screenshots/` (add final screenshots before submitting).
+### Home
+
+![Home](screenshots/1-home.png)
+
+### Events with search and filters
+
+![Events with search and filters](screenshots/2-events.png)
+
+### Event detail and booking
+
+![Event detail and booking](screenshots/3-event-detail.png)
+
+### Log in
+
+![Log in](screenshots/4-login.png)
+
+### Register
+
+![Register](screenshots/5-register.png)
+
+### My bookings
+
+![My bookings](screenshots/6-my-bookings.png)
+
+### Admin: manage events
+
+![Admin: manage events](screenshots/7-admin.png)
+
+### Admin: new event
+
+![Admin: new event](screenshots/8-event-form.png)
+
+### Account settings
+
+![Account settings](screenshots/10-account.png)
+
+### Phone view
+
+<img src="screenshots/9-mobile.png" alt="Events page on a phone" width="300">
+
+Screenshots use demo data.
 
 ## My AI Usage
 
@@ -175,12 +225,16 @@ See `screenshots/` (add final screenshots before submitting).
 **How I used it**
 - Analysed the assessment PDF and listed the endpoints, business rules and edge cases.
 - Designed the visual direction and generated the React/Tailwind frontend (pages, components, animations).
-- Wrote the backend tests first (authentication, then events and bookings), ran them to see them
-  fail, then generated the implementation until they passed.
+- For the first version, wrote backend tests before the code. Later features and the redesign were
+  mostly coded first and tested afterwards. The phone menu, the 10-ticket limit and account settings
+  were again built against failing tests (see the `(red)` and `(green)` commits and the phone menu fix).
 - Debugged failures. Examples: a sort bug where `ORDER BY ticket_price` resolved to a text-cast
   column alias and ordered prices as text (found by the sorting test), and an admin check that
   trusted the role stored in an old token (fixed by reading the role from the database).
 - Wrote the frontend tests, formatted the code with Prettier and drafted this README.
+
+**Commit co-author:** AI-assisted commits are marked `Co-authored-by: Claude <claude@example.com>`.
+I did not use the example address from the brief because GitHub links it to an unrelated user.
 
 **How I reviewed it:** every change was verified by running the test suites against a real
 PostgreSQL database, type-checking with `tsc`, and a live end-to-end run of the API (register, list,
@@ -201,6 +255,8 @@ AI chat history is in `prompts/`.
 
 - Prisma was not used (see above). Migrations are plain SQL run by `npm run migrate`.
 - No Playwright end-to-end browser tests yet.
-- Frontend coverage is about 70%. The animated home page and hero and the navigation layout have no automated tests.
+- Frontend coverage is about 82%; some screens and animations are only partly tested.
+- Changing the password does not sign out other devices.
+- The Privacy and Terms pages hold short summaries, not full legal text.
 - The JWT is stored in `localStorage` (simple, but exposed to XSS); there are no refresh tokens and no login rate limiting.
 - No live deployment.
