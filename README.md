@@ -1,45 +1,51 @@
 # Stubhouse — Event Ticket Booking System
 
-A full-stack event ticket booking app built for the Incubyte TDD kata. Registered users browse upcoming
-events, search and filter them, create an account and book tickets. Users can review and cancel
-their bookings before an event starts. Administrators manage events and seat inventory.
+A full-stack event ticket booking app built for the Incubyte TDD kata. After creating an account,
+users browse upcoming events, search and filter them, book tickets, and cancel bookings before an
+event starts. Administrators manage events and seat inventory.
 
 ## Features
 
-- Profile menu and account settings: change your name, email (password required) or password.
 - Register and log in (JWT). Passwords are hashed with bcrypt. Nobody can self-register as admin.
-- Browse upcoming events, search by text/venue/category, filter by date range and price range, sort, paginate.
-- Book 1+ tickets. The Book button is disabled for sold-out or already-started events.
-- Booking records store user, event, ticket count, total price (price at booking time × tickets), booking time and status.
-- My Bookings with Cancel (owner only, before the event starts, once only; seats are returned). Bookings can be filtered into upcoming, past and cancelled.
-- Admin: create, edit and delete events, and add seats. The create/edit form shows a live preview of the event card. The admin list has search, status filters and summary figures.
-- Readable event links such as `/events/cmd-9009/improv-night-anything-goes` (old UUID links redirect to them).
-- **Overselling is impossible**, including under concurrent requests (see "How booking stays correct").
+- Profile menu and account settings: change your name, email (password required) or password.
+- Browse upcoming events, search by text, venue or category, filter by date and price range, sort and paginate.
+- Book one or more tickets, up to the seats available. The Book button is disabled for sold-out or started events.
+- Booking records store the user, event, ticket count, total price (price at booking time × tickets), booking time and status.
+- My Bookings, filtered into upcoming, past and cancelled. Only the owner can cancel, only before the event starts and only once; the seats are returned.
+- Admin: create, edit and delete events, and add seats. The form shows a live preview of the event card; the list has search, status filters and summary figures.
+- Readable event links such as `/events/cmd-9009/improv-night-anything-goes` (UUID links redirect to them).
+- Overselling is prevented, including under concurrent requests (see "How booking stays correct").
 
 ## Tech stack
 
 | Layer | Choice |
 |---|---|
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, React Hook Form + Zod, Framer Motion, Lucide |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, React Hook Form + Zod, Framer Motion, Lucide and Phosphor icons |
 | Backend | Node.js, TypeScript, Express, Zod validation, JWT, bcryptjs, Helmet, CORS |
 | Database | PostgreSQL 16 through `pg`, plain SQL migrations in `backend/migrations` |
 | Tests | Vitest, Supertest (real PostgreSQL), React Testing Library |
 
 ## Architecture
 
+The React single-page app calls the REST API under `/api`. In development, Vite proxies those
+requests to the backend on port 4000.
+
 ```
 backend/
-  migrations/     SQL schema (users, events, bookings)
-  src/routes/     HTTP only: parse the request, call a service, send the response
-  src/services/   business rules and SQL (events.ts, bookings.ts)
-  src/auth.ts     register/login, JWT middleware (requireAuth, requireAdmin, optionalAuth)
-  src/http.ts     HttpError, request validation helper, async wrapper
-  test/           integration tests against a real test database
+  migrations/      SQL schema (users, events, bookings)
+  src/routes/      HTTP only: parse the request, call a service, send the response
+  src/services/    business rules and SQL (events.ts, bookings.ts)
+  src/auth.ts      register, login, profile, password, JWT middleware (requireAuth, requireAdmin)
+  src/http.ts      HttpError, request validation helper, async wrapper
+  test/            integration tests against a real test database
 frontend/
-  src/pages/      Home, Events, EventDetail, Auth, Bookings, Admin
-  src/components/ Layout, Hero, EventCard, TicketRow, Poster, States (loading/empty/error)
-  src/services/   typed API client      src/context/ auth state
-  src/tests/      React Testing Library tests
+  src/pages/       Home, Events, EventDetail, Auth, Bookings, Account, Admin, Legal, NotFound
+  src/components/  layout, profile menu, event cards, Book button, loading/empty/error states
+  src/services/    typed API client
+  src/context/     sign-in state
+  src/tests/       React Testing Library tests
+reports/           test output
+prompts/           AI chat history
 ```
 
 ### Database schema
@@ -65,53 +71,60 @@ assert exactly 5 succeed.
 
 ## Setup
 
-**Prerequisites:** Node.js 20+, PostgreSQL 14+.
+**Prerequisites:** Node.js 20+ and PostgreSQL 14+ (or Docker Desktop).
 
 ```bash
-# 1. Databases
-createdb ebs && createdb ebs_test        # or use psql
+git clone https://github.com/Janiyash/event-ticket-booking.git
+cd event-ticket-booking
+```
 
-# 2. Backend
+### 1. Create the databases
+
+With Docker, this creates `ebs` and `ebs_test` with user `postgres` and password `postgres`:
+
+```bash
+docker compose up -d
+```
+
+With a local PostgreSQL installation instead:
+
+```bash
+psql -U postgres -c "CREATE DATABASE ebs;"
+psql -U postgres -c "CREATE DATABASE ebs_test;"
+```
+
+### 2. Start the backend
+
+```bash
 cd backend
-cp .env.example .env                     # then edit DATABASE_URL and set a long random JWT_SECRET
+cp .env.example .env          # then edit DATABASE_URL and set a long random JWT_SECRET
 npm install
-npm run migrate                          # applies SQL migrations
-npm run seed:events                      # optional: 10 demo events
-npm start                                # http://localhost:4000
+npm run migrate               # applies the SQL migrations
+npm run seed:events           # optional: 10 demo events
+npm start                     # http://localhost:4000
+```
 
-# 3. Frontend (new terminal)
+### 3. Start the frontend (new terminal, from the project root)
+
+```bash
 cd frontend
 npm install
-npm run dev                              # http://localhost:5173 (proxies /api to :4000)
+npm run dev                   # http://localhost:5173
 ```
 
-### Windows notes
+### 4. Create the administrator
 
-- You do **not** need Visual Studio or Python. The backend uses only pure-JavaScript packages (`pg`, `bcryptjs`).
-- Database, option A (Docker Desktop): `docker compose up -d` in the project root. This creates the `ebs` and
-  `ebs_test` databases with user `postgres` / password `postgres`, so the default `DATABASE_URL` works.
-- Database, option B (installer): install PostgreSQL from postgresql.org, then in PowerShell run
-  `psql -U postgres -c "CREATE DATABASE ebs;"` and `psql -U postgres -c "CREATE DATABASE ebs_test;"`.
-  Put your own postgres password in `DATABASE_URL` in `backend/.env`. The backend tests use `ebs_test` with
-  `postgres:postgres` (see `backend/vitest.config.ts`).
-- Keep the project outside `Downloads`/OneDrive (e.g. `C:\dev\event-booking-system`) and close editors that have
-  the folder open before deleting `node_modules`, otherwise Windows may report `EPERM`.
+Admins are never created through the public API. Set these two values in `backend/.env`:
 
-If your `postgres` password is different, point the tests at your own test database before running
-them (PowerShell). The tests wipe this database, so never use your main one.
-
-```powershell
-$env:TEST_DATABASE_URL = "postgresql://postgres:YOUR_PASSWORD@localhost:5432/ebs_test"
+```
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD=choose-a-strong-password
 ```
 
-### Create the initial administrator
-
-Admins are never created through the public API. Put the credentials in `backend/.env` and run the
-seed script (it creates the admin, or promotes the account if the email already exists):
+Then run this in `backend/`. It creates the admin, or promotes the account if the email already
+exists, and sets its password (8 characters or more):
 
 ```bash
-ADMIN_EMAIL=you@example.com
-ADMIN_PASSWORD=choose-a-strong-password   # 8+ characters
 npm run seed:admin
 ```
 
@@ -121,6 +134,7 @@ npm run seed:admin
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection string |
 | `JWT_SECRET` | Signing secret, 16+ characters (required) |
+| `PORT` | API port (default `4000`; the Vite proxy expects this) |
 | `CORS_ORIGIN` | Allowed frontend origin (default `http://localhost:5173`) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used only by `npm run seed:admin` |
 
@@ -128,7 +142,7 @@ npm run seed:admin
 
 All responses are `{ "data": ... }` (lists add `meta: { page, pageSize, total }`). Errors are
 `{ "error": { "message", "fields?" } }`. Status codes: 400 validation / event already started,
-401 not logged in, 403 not allowed, 404 not found, 409 conflict (duplicate code, sold out, already cancelled).
+401 not logged in or session expired, 403 not allowed, 404 not found, 409 conflict (duplicate code, sold out, already cancelled).
 
 | Method & path | Who | Notes |
 |---|---|---|
@@ -149,14 +163,24 @@ All responses are `{ "data": ... }` (lists add `meta: { page, pageSize, total }`
 | `POST /api/bookings/:id/cancel` | owner | only before the event starts, only once |
 
 All event and booking endpoints require authentication. Create, update, delete and add-seats
-also require the admin role.
+also require the admin role. Admins can pass `includePast=true` to list past events.
 
 ## Tests
 
+The backend tests use the `ebs_test` database and **wipe it**, so never point them at your main one.
+They connect as `postgres` / `postgres` by default. If your password differs, set the connection
+string first (PowerShell):
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql://postgres:YOUR_PASSWORD@localhost:5432/ebs_test"
+```
+
+On macOS or Linux, use `export TEST_DATABASE_URL="..."`. Then, from the project root:
+
 ```bash
-cd backend && npm test            # needs the ebs_test database
-cd frontend && npm test
-npm run test -- --coverage        # inside either folder, for coverage
+npm --prefix backend test
+npm --prefix frontend test
+npm --prefix backend test -- --coverage      # same flag for frontend
 ```
 
 ### Actual results (from the last run; full output in `reports/`)
@@ -248,9 +272,9 @@ AI chat history is in `prompts/`.
 
 ## Known limitations
 
-- Prisma was not used (see above). Migrations are plain SQL run by `npm run migrate`.
+- No ORM: the backend uses `pg` with plain SQL migrations, because Prisma's engine downloads were blocked in the build environment.
 - No Playwright end-to-end browser tests yet.
-- Frontend coverage is about 82%; some screens and animations are only partly tested.
+- Frontend coverage is about 84%; some screens and animations are only partly tested.
 - Changing the password does not sign out other devices.
 - The Privacy and Terms pages hold short summaries, not full legal text.
 - The JWT is stored in `localStorage` (simple, but exposed to XSS); there are no refresh tokens and no login rate limiting.
