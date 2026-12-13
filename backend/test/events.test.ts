@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { app, request, pool, useCleanDb, mkUser, mkEvent, days } from './helpers'
 useCleanDb()
+/** GET as a signed-in user: event reads are protected. */
+const read = async (url: string) => request(app).get(url).set((await mkUser()).h)
 const body = (o: any = {}) => ({
   eventCode: 'ROCK-2026',
   name: 'Rock Night',
@@ -96,7 +98,7 @@ describe('update and delete', () => {
     const a = await mkUser('ADMIN'),
       id = await mkEvent()
     expect((await request(app).delete(`/api/events/${id}`).set(a.h)).status).toBe(204)
-    expect((await request(app).get(`/api/events/${id}`)).status).toBe(404)
+    expect((await read(`/api/events/${id}`)).status).toBe(404)
   })
   it('refuses to delete an event that has bookings (history is kept)', async () => {
     const a = await mkUser('ADMIN'),
@@ -104,7 +106,7 @@ describe('update and delete', () => {
       id = await mkEvent()
     await request(app).post(`/api/events/${id}/book`).set(u.h).send({ tickets: 1 })
     expect((await request(app).delete(`/api/events/${id}`).set(a.h)).status).toBe(409)
-    expect((await request(app).get(`/api/events/${id}`)).status).toBe(200)
+    expect((await read(`/api/events/${id}`)).status).toBe(200)
     expect((await request(app).delete(`/api/events/${id}`).set(u.h)).status).toBe(403)
   })
 })
@@ -142,17 +144,17 @@ describe('search and listing', () => {
   const names = (r: any) => r.body.data.map((e: any) => e.name)
   it('lists upcoming events only, soonest first', async () => {
     await seed()
-    const r = await request(app).get('/api/events')
+    const r = await read('/api/events')
     expect(names(r)).toEqual(['Jazz Evening', 'Stand-up Special', 'Cricket Final'])
     expect(r.body.meta.total).toBe(3)
   })
   it('searches by name, venue and category', async () => {
     await seed()
-    expect(names(await request(app).get('/api/events/search?q=jazz'))).toEqual(['Jazz Evening'])
-    expect(names(await request(app).get('/api/events/search?venue=laugh'))).toEqual([
+    expect(names(await read('/api/events/search?q=jazz'))).toEqual(['Jazz Evening'])
+    expect(names(await read('/api/events/search?venue=laugh'))).toEqual([
       'Stand-up Special',
     ])
-    expect(names(await request(app).get('/api/events/search?category=sport'))).toEqual([
+    expect(names(await read('/api/events/search?category=sport'))).toEqual([
       'Cricket Final',
     ])
   })
@@ -160,19 +162,19 @@ describe('search and listing', () => {
     await seed()
     const f = days(5).toISOString(),
       t = days(15).toISOString()
-    expect(names(await request(app).get(`/api/events/search?from=${f}&to=${t}`))).toEqual([
+    expect(names(await read(`/api/events/search?from=${f}&to=${t}`))).toEqual([
       'Stand-up Special',
     ])
-    expect(names(await request(app).get('/api/events/search?minPrice=500&maxPrice=1000'))).toEqual([
+    expect(names(await read('/api/events/search?minPrice=500&maxPrice=1000'))).toEqual([
       'Stand-up Special',
     ])
   })
   it('sorts and paginates', async () => {
     await seed()
-    expect(names(await request(app).get('/api/events/search?sort=priceDesc'))[0]).toBe(
+    expect(names(await read('/api/events/search?sort=priceDesc'))[0]).toBe(
       'Cricket Final',
     )
-    const r = await request(app).get('/api/events/search?pageSize=2&page=2')
+    const r = await read('/api/events/search?pageSize=2&page=2')
     expect(r.body.data).toHaveLength(1)
     expect(r.body.meta).toMatchObject({ page: 2, pageSize: 2, total: 3 })
   })
@@ -188,25 +190,25 @@ describe('search and listing', () => {
     ).not.toContain('Old Gig')
   })
   it('rejects invalid query parameters', async () => {
-    expect((await request(app).get('/api/events/search?minPrice=abc')).status).toBe(400)
+    expect((await read('/api/events/search?minPrice=abc')).status).toBe(400)
   })
   it('treats % and _ in search text literally', async () => {
     await seed()
-    expect(names(await request(app).get('/api/events/search?q=%25'))).toEqual([])
+    expect(names(await read('/api/events/search?q=%25'))).toEqual([])
   })
 })
 
 describe('get one event by id or event code', () => {
   it('finds an event by its UUID', async () => {
     const id = await mkEvent({ code: 'JAZZ-1', name: 'Jazz Night' })
-    const r = await request(app).get(`/api/events/${id}`)
+    const r = await read(`/api/events/${id}`)
     expect(r.status).toBe(200)
     expect(r.body.data).toMatchObject({ id, eventCode: 'JAZZ-1', name: 'Jazz Night' })
   })
   it('finds an event by its code, ignoring letter case', async () => {
     const id = await mkEvent({ code: 'JAZZ-1' })
     for (const ref of ['JAZZ-1', 'jazz-1', 'Jazz-1']) {
-      const r = await request(app).get(`/api/events/${ref}`)
+      const r = await read(`/api/events/${ref}`)
       expect(r.status).toBe(200)
       expect(r.body.data.id).toBe(id)
     }
@@ -214,14 +216,22 @@ describe('get one event by id or event code', () => {
   it('returns 404 for an unknown code or malformed id', async () => {
     await mkEvent({ code: 'JAZZ-1' })
     for (const ref of ['NOPE-9', 'not-a-uuid', '00000000-0000-0000-0000-000000000000']) {
-      const r = await request(app).get(`/api/events/${ref}`)
+      const r = await read(`/api/events/${ref}`)
       expect(r.status).toBe(404)
       expect(r.body.error.message).toBe('Event not found')
     }
   })
   it('does not treat SQL-looking text in the reference as anything but a code', async () => {
     await mkEvent({ code: 'JAZZ-1' })
-    const r = await request(app).get(`/api/events/${encodeURIComponent("x' OR '1'='1")}`)
+    const r = await read(`/api/events/${encodeURIComponent("x' OR '1'='1")}`)
     expect(r.status).toBe(404)
+  })
+})
+
+describe('event reads are protected', () => {
+  it('rejects visitors who are not logged in', async () => {
+    const id = await mkEvent()
+    for (const url of ['/api/events', '/api/events/search', `/api/events/${id}`])
+      expect((await request(app).get(url)).status).toBe(401)
   })
 })

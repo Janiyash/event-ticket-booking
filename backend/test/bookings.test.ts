@@ -167,12 +167,19 @@ describe('adding seats', () => {
   })
 })
 
-describe('ticket limit', () => {
-  it('allows at most 10 tickets in one booking', async () => {
+describe('ticket quantity', () => {
+  it('allows any number up to the seats left', async () => {
     const u = await mkUser(),
       id = await mkEvent({ seats: 50 })
-    expect((await book(id, u.h, 11)).status).toBe(400)
-    expect(await seatsLeft(id)).toBe(50)
-    expect((await book(id, u.h, 10)).status).toBe(201)
+    expect((await book(id, u.h, 11)).status).toBe(201)
+    expect(await seatsLeft(id)).toBe(39)
+    expect((await book(id, u.h, 40)).status).toBe(409)
+    expect((await book(id, u.h, 39)).status).toBe(201)
+    expect(await seatsLeft(id)).toBe(0)
+  })
+  it('rejects an absurdly large number with a clear error', async () => {
+    const u = await mkUser(),
+      id = await mkEvent()
+    expect((await book(id, u.h, 3_000_000_000)).status).toBe(400)
   })
 })

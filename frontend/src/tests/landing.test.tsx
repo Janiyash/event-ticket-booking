@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -6,7 +6,7 @@ import Home from '../pages/Home'
 import { Layout } from '../components/Layout'
 import { Faq } from '../components/Faq'
 import { TaglineReveal } from '../components/TaglineReveal'
-import { ev, renderAt } from './utils'
+import { ev, login, renderAt } from './utils'
 import { api } from '../services/api'
 import { AuthProvider } from '../context/auth'
 
@@ -16,6 +16,7 @@ vi.mock('../services/api', async (o) => ({
 }))
 
 describe('Home page', () => {
+  beforeEach(() => login({ id: 'u1', name: 'Asha', email: 'a@b.co', role: 'USER' }))
   it('has one primary action, the tagline, proof from real data and the FAQ', async () => {
     vi.mocked(api.events).mockResolvedValue({
       data: [ev({ name: 'Jazz Evening', availableSeats: 40 }), ev({ id: 'e2', name: 'Derby Day', availableSeats: 10 })],
