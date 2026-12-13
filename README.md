@@ -238,14 +238,11 @@ I did not use the example address from the brief because GitHub links it to an u
 PostgreSQL database, type-checking with `tsc`, and a live end-to-end run of the API (register, list,
 book, cancel, add seats). I checked the generated SQL for injection safety and transactional correctness.
 
-**Decisions I made myself:** *(edit this list to match your own decisions)* the technology stack,
-the visual direction, events requiring login, Prisma replaced by `pg` because Prisma's engine downloads
-were blocked in the build environment, and the 400-vs-409 status-code convention.
-
-**Reflection:** *(write this in your own words before submitting)* AI sped up boilerplate and test
-writing considerably, and the test-first loop caught real bugs. The risk is accepting plausible code
-without understanding it, so I ran the tests, read the SQL and the concurrency logic, and can
-explain every part in the interview.
+**Reflection:** AI helped me build and test this app much faster, but I learned that I can't accept its work without checking it.
+At one point a database file with account details reached GitHub, so I removed it from the Git history.
+The AI also made mistakes: it added a phone menu button that showed up on desktop too, and it advised a 10-ticket limit that the assessment never asked for, which a later audit caught.
+Running tests that failed first and then passed helped me see whether a change really did what it was meant to do.
+Next time, I will compare each suggestion with the requirements before I apply it.
 
 AI chat history is in `prompts/`.
 
