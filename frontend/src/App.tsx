@@ -16,7 +16,7 @@ const qc = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 1
 function Private() {
   const { user } = useAuth(),
     l = useLocation()
-  return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: l.pathname }} />
+  return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: l.pathname + l.search }} />
 }
 function AdminOnly() {
   const { user } = useAuth()
@@ -31,11 +31,11 @@ export default function App() {
             <Routes>
               <Route element={<Layout />}>
                 <Route index element={<Home />} />
-                <Route path="events" element={<Events />} />
-                <Route path="events/:id/:slug?" element={<EventDetail />} />
                 <Route path="login" element={<AuthLayout />} />
                 <Route path="register" element={<AuthLayout />} />
                 <Route element={<Private />}>
+                  <Route path="events" element={<Events />} />
+                  <Route path="events/:id/:slug?" element={<EventDetail />} />
                   <Route path="account" element={<Account />} />
                   <Route path="bookings" element={<Bookings />} />
                   <Route path="bookings/:id/confirmed" element={<Confirmation />} />

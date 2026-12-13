@@ -4,34 +4,32 @@
 
 
  Test Files  4 passed (4)
-      Tests  65 passed (65)
-   Start at  23:58:34
-   Duration  3.73s (tests 62%, import 31%, transform 4%, worker 2%)
+      Tests  67 passed (67)
+   Start at  13:31:17
+   Duration  3.65s (tests 63%, import 30%, transform 4%, worker 2%)
 
-    Isolate  4 workers spawned · ~96ms startup each (spawn + environment, per file)
-             at least ~287ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  4 workers spawned · ~97ms startup each (spawn + environment, per file)
+             at least ~291ms faster with isolate: false — reuses workers across files instead of one per file
 
  % Coverage report from v8
 --------------|---------|----------|---------|---------|-------------------
 File          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 --------------|---------|----------|---------|---------|-------------------
-All files     |   94.65 |    85.12 |   96.92 |   96.09 |                   
- src          |   90.27 |       75 |    92.3 |   92.42 |                   
+All files     |   94.49 |    85.34 |   96.87 |   95.98 |                   
+ src          |    89.7 |    73.91 |      92 |      92 |                   
   app.ts      |   68.75 |       50 |      50 |   73.33 | 19-22             
-  auth.ts     |   93.47 |    81.25 |     100 |   96.34 | 40,76,120         
+  auth.ts     |   92.85 |       80 |     100 |      96 | 40,76,120         
   db.ts       |     100 |      100 |      50 |     100 |                   
   http.ts     |     100 |       75 |     100 |     100 | 22-24             
   migrate.ts  |    62.5 |       50 |     100 |    62.5 | 14-16             
- src/routes   |     100 |       80 |     100 |     100 |                   
-  events.ts   |     100 |       80 |     100 |     100 | 8                 
  src/services |   97.58 |    92.18 |     100 |   99.02 |                   
   bookings.ts |   96.96 |    93.75 |     100 |     100 | 77                
   events.ts   |    97.8 |    91.66 |     100 |   98.66 | 181               
 --------------|---------|----------|---------|---------|-------------------
 
 =============================== Coverage summary ===============================
-Statements   : 94.65% ( 301/318 )
-Branches     : 85.12% ( 103/121 )
-Functions    : 96.92% ( 63/65 )
-Lines        : 96.09% ( 271/282 )
+Statements   : 94.49% ( 292/309 )
+Branches     : 85.34% ( 99/116 )
+Functions    : 96.87% ( 62/64 )
+Lines        : 95.98% ( 263/274 )
 ================================================================================

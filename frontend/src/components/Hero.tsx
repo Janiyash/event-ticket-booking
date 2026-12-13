@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from
 import { ArrowRight, CalendarBlank, CaretLeft, CaretRight, MapPin } from '@phosphor-icons/react'
 import type { Event } from '../services/api'
 import { Poster } from './Poster'
+import { BookButton } from './BookButton'
 import { EASE } from './Reveal'
 import { money, parts, eventPath } from '../utils/format'
 
@@ -19,7 +20,15 @@ export const PrimaryCta = ({ className = '' }: { className?: string }) => (
   </Link>
 )
 
-export function Hero({ events, total }: { events: Event[]; total?: number }) {
+export function Hero({
+  events,
+  total,
+  locked = false,
+}: {
+  events: Event[]
+  total?: number
+  locked?: boolean
+}) {
   const [i, setI] = useState(0),
     [pause, setPause] = useState(false),
     n = events.length
@@ -124,10 +133,7 @@ export function Hero({ events, total }: { events: Event[]; total?: number }) {
                     </p>
                     <div className="mt-4 flex items-center justify-between">
                       <span className="heading-5">{money(e.ticketPrice)}</span>
-                      <Link to={eventPath(e)} className="btn btn-dark button-sm">
-                        Book tickets
-                        <ArrowRight aria-hidden weight="bold" className="size-4" />
-                      </Link>
+                      <BookButton e={e} label="Book tickets" />
                     </div>
                   </div>
                 </motion.div>
@@ -136,7 +142,9 @@ export function Hero({ events, total }: { events: Event[]; total?: number }) {
               <div className="p-8">
                 <p className="heading-5">Your next night out</p>
                 <p className="body-3 mt-2 text-ink-2">
-                  The first events appear on this ticket as soon as they are published.
+                  {locked
+                    ? 'Log in to see what is on next.'
+                    : 'The first events appear on this ticket as soon as they are published.'}
                 </p>
               </div>
             )}

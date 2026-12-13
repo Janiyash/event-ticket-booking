@@ -16,6 +16,7 @@ import {
   SealCheck,
 } from '@phosphor-icons/react'
 import { api } from '../services/api'
+import { useAuth } from '../context/auth'
 import { Hero, PrimaryCta } from '../components/Hero'
 import { EventCard } from '../components/EventCard'
 import { Reveal } from '../components/Reveal'
@@ -52,18 +53,18 @@ const benefits = [
 
 const steps = [
   [MagnifyingGlass, 'Find an event', 'Search by name or venue, or filter by category, date and price.'],
-  [Ticket, 'Choose your tickets', 'Pick up to 10 tickets in one booking and see the total before you confirm.'],
+  [Ticket, 'Choose your tickets', 'Pick how many tickets you need and see the total before you confirm.'],
   [SealCheck, 'Get confirmed', 'Your booking appears in My bookings straight away, ready to cancel if plans change.'],
 ] as const
 
 const faq: QA[] = [
   {
-    q: 'Do I need an account to book?',
-    a: 'You can browse every event without one. To book tickets you need a free account, so that your bookings are saved and you can cancel them later.',
+    q: 'Do I need an account?',
+    a: 'Yes. A free account lets you browse events, book tickets and manage your bookings.',
   },
   {
     q: 'How many tickets can I book at once?',
-    a: 'Up to 10 tickets in one booking, as long as that many seats are left. You can make more than one booking for the same event.',
+    a: 'As many as there are seats left. You can also make more than one booking for the same event.',
   },
   {
     q: 'Can I cancel a booking?',
@@ -85,16 +86,19 @@ const faq: QA[] = [
 
 export default function Home() {
   usePageTitle('Book live events with real seat counts')
+  const { user } = useAuth()
   const { data, isLoading, error, refetch } = useQuery({
+    enabled: !!user,
     queryKey: ['home'],
     queryFn: () => api.events({ pageSize: 8, sort: 'date' }),
   })
-  const ev = data?.data ?? []
+  // never show a list cached from an earlier session to a visitor
+  const ev = (user && data?.data) || []
   const seats = ev.reduce((s, e) => s + e.availableSeats, 0)
   const cheapest = ev.length ? Math.min(...ev.map((e) => Number(e.ticketPrice))) : 0
   return (
     <>
-      <Hero events={ev.slice(0, 4)} total={data?.meta.total} />
+      <Hero events={ev.slice(0, 4)} total={user ? data?.meta.total : undefined} locked={!user} />
 
       <TaglineReveal text="Every seat count you see is the real number. Book in one step, and change your mind any time before the event starts." />
 
@@ -126,7 +130,22 @@ export default function Home() {
             </Link>
           </div>
         </Reveal>
-        {isLoading ? (
+        {!user ? (
+          <div className="rounded-2xl border border-line bg-surface p-8 text-center">
+            <h3 className="heading-5">Log in to browse events</h3>
+            <p className="body-3 mt-2 text-ink-2">
+              Events, seat counts and booking are available to members. Joining is free.
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <Link to="/login" className="btn btn-primary">
+                Log in
+              </Link>
+              <Link to="/register" className="btn btn-ghost">
+                Create an account
+              </Link>
+            </div>
+          </div>
+        ) : isLoading ? (
           <Loading kind="cards" rows={4} />
         ) : error ? (
           <ErrorState message={(error as Error).message} retry={refetch} />

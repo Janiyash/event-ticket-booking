@@ -1,6 +1,6 @@
 # Stubhouse — Event Ticket Booking System
 
-A full-stack event ticket booking app built for the Incubyte TDD kata. Visitors browse upcoming
+A full-stack event ticket booking app built for the Incubyte TDD kata. Registered users browse upcoming
 events, search and filter them, create an account and book tickets. Users can review and cancel
 their bookings before an event starts. Administrators manage events and seat inventory.
 
@@ -122,7 +122,6 @@ npm run seed:admin
 | `DATABASE_URL` | PostgreSQL connection string |
 | `JWT_SECRET` | Signing secret, 16+ characters (required) |
 | `CORS_ORIGIN` | Allowed frontend origin (default `http://localhost:5173`) |
-| `PUBLIC_EVENT_READS` | `false` makes event listing/search/details require login (default: public) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used only by `npm run seed:admin` |
 
 ## API
@@ -138,9 +137,9 @@ All responses are `{ "data": ... }` (lists add `meta: { page, pageSize, total }`
 | `GET /api/auth/me` | user | current user |
 | `PATCH /api/auth/me` | user | `{name,email,currentPassword?}`; password needed to change email; duplicate → 409 |
 | `PUT /api/auth/me/password` | user | `{currentPassword,newPassword}` → 204 |
-| `GET /api/events` | public* | upcoming events, paginated |
-| `GET /api/events/search` | public* | `q, venue, category, from, to, minPrice, maxPrice, sort, page, pageSize` |
-| `GET /api/events/:id` | public* | one event, by UUID or by event code (case-insensitive) |
+| `GET /api/events` | user | upcoming events, paginated |
+| `GET /api/events/search` | user | `q, venue, category, from, to, minPrice, maxPrice, sort, page, pageSize` |
+| `GET /api/events/:id` | user | one event, by UUID or by event code (case-insensitive) |
 | `POST /api/events` | admin | create; duplicate `eventCode` → 409 |
 | `PUT /api/events/:id` | admin | partial update; duplicate code → 409 |
 | `DELETE /api/events/:id` | admin | 409 if the event has bookings |
@@ -149,9 +148,8 @@ All responses are `{ "data": ... }` (lists add `meta: { page, pageSize, total }`
 | `GET /api/bookings/me` | user | the caller's bookings with event details |
 | `POST /api/bookings/:id/cancel` | owner | only before the event starts, only once |
 
-\* The kata lists events under "Events (Protected)". Reads are public by default so visitors can
-browse before signing up; set `PUBLIC_EVENT_READS=false` to require login. Create, update, delete,
-add-seats and booking always require authentication.
+All event and booking endpoints require authentication. Create, update, delete and add-seats
+also require the admin role.
 
 ## Tests
 
@@ -165,8 +163,8 @@ npm run test -- --coverage        # inside either folder, for coverage
 
 | Suite | Tests | Result | Coverage (statements / branches / functions / lines) |
 |---|---|---|---|
-| Backend (Vitest + Supertest, real PostgreSQL) | 65 | all passed | 94.7% / 85.1% / 96.9% / 96.1% |
-| Frontend (Vitest + React Testing Library) | 48 | all passed | 82.2% / 82.5% / 76.5% / 83.0% |
+| Backend (Vitest + Supertest, real PostgreSQL) | 67 | all passed | 94.5% / 85.3% / 96.9% / 96.0% |
+| Frontend (Vitest + React Testing Library) | 54 | all passed | 84.5% / 84.3% / 78.6% / 85.5% |
 
 Backend tests cover registration/login rules, password hashing, token handling, admin-only routes,
 duplicate codes, search by every filter, quantity validation, past events, price calculation,
@@ -226,7 +224,7 @@ Screenshots use demo data.
 - Analysed the assessment PDF and listed the endpoints, business rules and edge cases.
 - Designed the visual direction and generated the React/Tailwind frontend (pages, components, animations).
 - For the first version, wrote backend tests before the code. Later features and the redesign were
-  mostly coded first and tested afterwards. The phone menu, the 10-ticket limit and account settings
+  mostly coded first and tested afterwards. The phone menu, account settings, protected events, the ticket quantity rule and the Book button
   were again built against failing tests (see the `(red)` and `(green)` commits and the phone menu fix).
 - Debugged failures. Examples: a sort bug where `ORDER BY ticket_price` resolved to a text-cast
   column alias and ordered prices as text (found by the sorting test), and an admin check that
@@ -241,7 +239,7 @@ PostgreSQL database, type-checking with `tsc`, and a live end-to-end run of the 
 book, cancel, add seats). I checked the generated SQL for injection safety and transactional correctness.
 
 **Decisions I made myself:** *(edit this list to match your own decisions)* the technology stack,
-the visual direction, reads being public, Prisma replaced by `pg` because Prisma's engine downloads
+the visual direction, events requiring login, Prisma replaced by `pg` because Prisma's engine downloads
 were blocked in the build environment, and the 400-vs-409 status-code convention.
 
 **Reflection:** *(write this in your own words before submitting)* AI sped up boilerplate and test

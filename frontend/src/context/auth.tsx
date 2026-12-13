@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
-import { api, token, type User } from '../services/api'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { api, token, SIGNED_OUT, type User } from '../services/api'
 type Ctx = {
   user: User | null
   login: (e: string, p: string) => Promise<void>
@@ -17,6 +17,11 @@ const saved = (): User | null => {
 }
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(token.get() ? saved() : null)
+  useEffect(() => {
+    const signedOut = () => setUser(null)
+    window.addEventListener(SIGNED_OUT, signedOut)
+    return () => window.removeEventListener(SIGNED_OUT, signedOut)
+  }, [])
   const done = (r: { data: { token: string; user: User } }) => {
     token.set(r.data.token)
     localStorage.setItem('sh_user', JSON.stringify(r.data.user))

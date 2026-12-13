@@ -41,6 +41,7 @@ export class ApiError extends Error {
   }
 }
 const KEY = 'sh_token'
+export const SIGNED_OUT = 'sh:signed-out'
 export const token = {
   get: () => localStorage.getItem(KEY),
   set: (t: string) => localStorage.setItem(KEY, t),
@@ -57,6 +58,12 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
   })
   const body = await res.json().catch(() => ({}))
+  // an expired or revoked session: forget it, so the app asks the person to log in again
+  if (res.status === 401 && t) {
+    token.clear()
+    localStorage.removeItem('sh_user')
+    window.dispatchEvent(new Event(SIGNED_OUT))
+  }
   if (!res.ok)
     throw new ApiError(
       res.status,

@@ -136,15 +136,6 @@ authRouter.put(
   }),
 )
 
-export const optionalAuth = (req: AuthedRequest, _res: Response, next: NextFunction) => {
-  const h = req.headers.authorization
-  if (!h?.startsWith('Bearer ')) return next()
-  try {
-    const p = jwt.verify(h.slice(7), secret()) as jwt.JwtPayload
-    req.auth = { id: String(p.sub), role: String(p.role) }
-  } catch {}
-  next()
-}
 export const isAdminUser = async (id: string) =>
   (await pool.query('SELECT role FROM users WHERE id=$1', [id])).rows[0]?.role === 'ADMIN'
 export const requireAdmin = wrap(async (req: AuthedRequest, _res, next) => {

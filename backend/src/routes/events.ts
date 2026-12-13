@@ -1,25 +1,24 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { isAdminUser, optionalAuth, requireAdmin, requireAuth, type AuthedRequest } from '../auth'
+import { isAdminUser, requireAdmin, requireAuth, type AuthedRequest } from '../auth'
 import { parse, uuid, wrap } from '../http'
 import * as ev from '../services/events'
 import { bookTickets } from '../services/bookings'
 export const eventsRouter = Router()
-const reads = process.env.PUBLIC_EVENT_READS === 'false' ? [requireAuth] : [optionalAuth]
 const list = wrap(async (req: AuthedRequest, res) => {
   const q = parse(ev.searchSchema, req.query)
   res.json(
     await ev.searchEvents(
       q,
-      q.includePast === 'true' && !!req.auth && (await isAdminUser(req.auth.id)),
+      q.includePast === 'true' && (await isAdminUser(req.auth!.id)),
     ),
   )
 })
-eventsRouter.get('/', ...reads, list)
-eventsRouter.get('/search', ...reads, list)
+eventsRouter.get('/', requireAuth, list)
+eventsRouter.get('/search', requireAuth, list)
 eventsRouter.get(
   '/:id',
-  ...reads,
+  requireAuth,
   wrap(async (req, res) => {
     res.json({ data: await ev.getEvent(String(req.params.id)) })
   }),
@@ -64,7 +63,7 @@ const bookSchema = z.object({
     .number({ message: 'Choose how many tickets' })
     .int('Tickets must be a whole number')
     .min(1, 'Book at least 1 ticket')
-    .max(10, 'You can book up to 10 tickets at once'),
+    .max(200_000, 'That is more seats than any event has'),
 })
 eventsRouter.post(
   '/:id/book',

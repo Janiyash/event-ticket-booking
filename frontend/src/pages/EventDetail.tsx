@@ -50,7 +50,7 @@ export default function EventDetail() {
       : e.availableSeats === 0
         ? 'This event is sold out.'
         : null,
-    max = Math.min(10, e.availableSeats),
+    max = e.availableSeats,
     p = parts(e.dateTime),
     filled = Math.round(((e.totalSeats - e.availableSeats) / e.totalSeats) * 100),
     step = 'btn btn-ghost size-12 px-0 heading-5 disabled:opacity-30'
@@ -185,7 +185,7 @@ export default function EventDetail() {
                   <span aria-hidden>+</span>
                 </button>
               </div>
-              {!blocked && <p className="mt-2 caption-5 text-ink-2">Up to {max} per booking.</p>}
+              {!blocked && <p className="mt-2 caption-5 text-ink-2">You can book up to {max}.</p>}
             </div>
             <div className="flex items-baseline justify-between border-t border-line pt-4">
               <span>Total</span>

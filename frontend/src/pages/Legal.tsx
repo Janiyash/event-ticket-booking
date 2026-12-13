@@ -28,7 +28,7 @@ export function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
           ) : (
             <>
               <p className="body-3">
-                You can book up to 10 tickets per booking while seats remain, and you can cancel a
+                You can book as many tickets as there are seats left, and you can cancel a
                 booking at any time before the event starts. Cancelled seats go back on sale.
               </p>
             </>

@@ -40,7 +40,7 @@ const COPY: Record<Mode, { headline: string; points: string[] }> = {
   register: {
     headline: 'Your seat is one account away.',
     points: [
-      'Book up to 10 tickets in one go',
+      'Book for your whole group in one go',
       'See every booking and its total price',
       'Free to join, no card needed',
     ],
